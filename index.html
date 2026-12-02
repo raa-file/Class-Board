@@ -527,10 +527,13 @@ let S, attDate=today();
 
 /* ---------- storage ---------- */
 async function load(){
-  try{const r=await window.storage?.get('classboard:v4',false);S=r?JSON.parse(r.value):structuredClone(DEF)}catch(e){S=structuredClone(DEF)}
+  let raw=null;
+  try{raw=localStorage.getItem('classboard:v4')}catch(e){}
+  if(!raw){try{const r=await window.storage?.get('classboard:v4',false);raw=r?.value||null}catch(e){}}
+  try{S=raw?JSON.parse(raw):structuredClone(DEF)}catch(e){S=structuredClone(DEF)}
   for(const k in DEF) if(S[k]===undefined) S[k]=structuredClone(DEF[k]);
 }
-let svT;function save(){clearTimeout(svT);svT=setTimeout(async()=>{try{await window.storage?.set('classboard:v4',JSON.stringify(S),false)}catch(e){}},400)}
+let svT;function save(){clearTimeout(svT);svT=setTimeout(async()=>{const j=JSON.stringify(S);try{localStorage.setItem('classboard:v4',j)}catch(e){}try{await window.storage?.set('classboard:v4',j,false)}catch(e){}},400)}
 
 /* ---------- sound ---------- */
 let AC;
